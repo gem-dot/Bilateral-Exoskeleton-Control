@@ -1,10 +1,16 @@
-# Bilateral lower-limb exoskeleton control in MuJoCo
+# Exoskeleton simulation and controller evaluation
 
-How does a walking model respond when a controller starts assisting both hips and knees? I adapted my [event-triggered control algorithm](https://github.com/gem-dot/YAC-2026-Event-Triggered-ADP) to a bilateral exoskeleton and compared two six-second walks with identical initial conditions.
+When should an exoskeleton change how much assistance it provides? I studied how to infer movement intent and update assistance, then built a MuJoCo testbed to measure joint motion and cuff forces during walking.
 
 [![Assisted walking with joint and interface diagnostics](media/coupled.gif)](https://gem-dot.github.io/walk.html)
 
 [Watch both runs](https://gem-dot.github.io/walk.html) · [Controller](#control-algorithm) · [Platform](#simulation-platform) · [Evaluation](#simulation-results)
+
+## From intent to assistance
+
+I first used simulated muscle activation to adjust joint stiffness and an event trigger to decide when to sample the state for the control policy ([YAC](https://github.com/gem-dot/YAC-2026-Event-Triggered-ADP)). The next challenge was estimating intent when signals arrive at different times. I used Bayesian fusion to match delayed foot pressure to earlier muscle activity ([ROBIO](https://github.com/gem-dot/ROBIO-2026-Bayesian-Fusion)). I then studied how to balance motion tracking and interaction forces, using a differential game to coordinate admittance and impedance and a trigger to refresh the learned correction ([ISCOA](https://github.com/gem-dot/ISCOA-2026-Differential-Games)).
+
+To test the original event trigger over a full stride, I ported the YAC controller from MATLAB to a bilateral hip and knee exoskeleton in MuJoCo. I coupled it to a 22-muscle MyoAssist model and compared two six-second walks from the same initial state, one with zero commanded torque and one with assistance.
 
 ## Control algorithm
 
@@ -46,4 +52,4 @@ The assisted controller sampled a new policy state on **426 of 507 valid cycles*
 - [Joint tracking](evaluation/tracking.csv) uses the 507 cycles with valid reference and controller flags from 0.93 through 5.99 seconds. Each error is the simulated joint angle minus its reference, converted to degrees before aggregation.
 - The [YAC study](https://gem-dot.github.io/yac.html) measured cumulative squared interaction torque in a separate model. These paired runs measure simulated cuff loading, joint motion and event timing.
 
-[More robotics research](https://github.com/gem-dot#academic-research) · [Contact Huanbo Xu](mailto:huanboxu2026@163.com)
+[First-author papers](https://github.com/gem-dot#academic-research) · [Contact Huanbo Xu](mailto:huanboxu2026@163.com)
